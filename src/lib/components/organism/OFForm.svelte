@@ -1,6 +1,8 @@
 <script lang="ts">
 	import FormField from '../molecule/FormField.svelte';
 	import Button from '../atom/Button/Button.svelte';
+	import DropDownList from '../atom/DropDownList/DropDownList.svelte';
+	import { GetRawMaterialList } from '$lib/services/rawMaterialList';
 
 	let reference = $state('');
 	let machine = $state('');
@@ -21,6 +23,17 @@
 			startDate
 		});
 	}
+
+	let rawMaterialList = $state([]);
+    let selectedRawMaterial = $state(null);
+
+    $effect(() => {
+        GetRawMaterialList().then((data) => {
+            rawMaterialList = data;
+        }).catch((error) => {
+            console.error(error);
+        });
+    });
 </script>
 
 <div class="global-form-of-page">
@@ -30,7 +43,11 @@
 			<div class="of-form">
 				<FormField label="Numéro de l'OF" name="reference" bind:value={reference} required />
 
-				<FormField label="Machine" name="machine" bind:value={machine} required />
+				<DropDownList items={rawMaterialList}
+  					bind:value={selectedRawMaterial}
+  					labelKey="name"
+  					valueKey="id"
+					/>
 
 				<FormField label="Matière première" name="rawMaterial" bind:value={rawMaterial} required />
 

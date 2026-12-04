@@ -1,3 +1,4 @@
+
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { env } from '$env/dynamic/private';
@@ -27,6 +28,7 @@ export const POST: RequestHandler = async ({ request, cookies, fetch }) => {
 			);
 		}
 
+		// Enregistrement du token dans un cookie sécurisé
 		cookies.set('kanshi_token', data.token, {
 			httpOnly: true,
 			secure: !dev,
@@ -35,6 +37,7 @@ export const POST: RequestHandler = async ({ request, cookies, fetch }) => {
 			maxAge: 60 * 60 * 8
 		});
 
+		// Retour des informations utilisateur au frontend
 		return json({
 			user: {
 				id: data.id,
@@ -48,7 +51,9 @@ export const POST: RequestHandler = async ({ request, cookies, fetch }) => {
 		console.error("Erreur pendant la connexion à l'API :", error);
 
 		return json(
-			{ message: "Impossible de contacter le serveur d'authentification." },
+			{
+				message: "Impossible de contacter le serveur d'authentification."
+			},
 			{ status: 500 }
 		);
 	}
