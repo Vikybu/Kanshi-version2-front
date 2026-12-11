@@ -32,46 +32,39 @@
 	}
 
 	async function handleLogin() {
-	errorMessage = '';
-	loading = true;
+		errorMessage = '';
+		loading = true;
 
-	
+		try {
+			const data = await login(registrationNumber.trim(), password);
 
-	try {
-		const data = await login(registrationNumber, password);
+			console.log('Connexion réussie :', data);
+			console.log('Utilisateur :', data.user);
+			console.log('Rôle reçu :', data.user?.role);
 
-		console.log('Réponse de connexion :', data);
-		console.log('Utilisateur :', data.user);
-		console.log('Rôle reçu :', data.user?.role);
+			// Récupération du rôle
+			const role = data.user?.role?.trim().toLowerCase();
 
-		const role = data.user?.role?.trim().toLowerCase();
+			// Enregistrement du token si celui-ci est disponible
+			if (data.token) {
+				localStorage.setItem('token', data.token);
+			}
 
-		if (role === 'admin') {
-			console.log('Redirection vers /admin/accueil');
+			if (role === 'admin') {
+				await goto(resolve('/admin/accueil'));
+			} else if (role === 'ouvrier') {
+				await goto(resolve('/ouvrier'));
+			} else {
+				errorMessage = `Rôle utilisateur non reconnu : ${role}`;
+			}
+		} catch (error) {
+			console.error('Erreur de connexion :', error);
 
-			const destination = resolve('/admin/accueil');
-			console.log('Destination résolue :', destination);
-
-			await goto(destination);
-
-			console.log('Redirection terminée');
-		} else if (role === 'ouvrier') {
-			console.log('Redirection vers /ouvrier');
-
-			await goto(resolve('/ouvrier'));
-		} else {
-			errorMessage = 'Rôle utilisateur non reconnu.';
+			errorMessage = error instanceof Error ? error.message : 'Une erreur est survenue.';
+		} finally {
+			loading = false;
 		}
-	} catch (error) {
-		console.error('Erreur de connexion :', error);
-
-		errorMessage = error instanceof Error
-			? error.message
-			: 'Une erreur est survenue.';
-	} finally {
-		loading = false;
 	}
-}
 </script>
 
 <div class="login-global">

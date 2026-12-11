@@ -1,15 +1,27 @@
 <script lang="ts">
+	type Props = {
+		value?: string;
+		label?: string;
+		placeholder?: string;
+		type?: string;
+		name?: string;
+		required?: boolean;
+		variant?: 'login' | 'form';
+		disabled?: boolean;
+		onfocus?: (event: FocusEvent) => void;
+	};
+
 	let {
 		value = $bindable(''),
 		onfocus,
-		label = '',
-		placeholder = '',
+		label,
+		placeholder,
 		type = 'text',
-		name = '',
+		name,
 		required = false,
 		variant = 'login',
-		...props
-	} = $props();
+		disabled = false
+	}: Props = $props();
 </script>
 
 <div class="input-group">
@@ -18,15 +30,14 @@
 	</label>
 
 	<input
-		{...props}
-		{onfocus}
 		class="input input--{variant}"
-		id={name}
-		{name}
-		{type}
 		bind:value
+		{onfocus}
 		{placeholder}
+		{type}
+		{name}
 		{required}
+		{disabled}
 	/>
 </div>
 
@@ -39,28 +50,16 @@
 			border-color 0.2s ease,
 			box-shadow 0.2s ease;
 	}
-
-	/* LOGIN : RegistrationNumber et Password */
-	.input--login {
-		min-height: 40px;
-		padding: 8px 12px;
-		font-size: var(--m);
-		color: var(--text-primary);
-		background: var(--background);
-		border: 1px solid var(--border);
-		border-radius: var(--radius-md);
-	}
-
-	/* FORM : Ordre de fabrication */
+	/* FORM */
 	.input--form {
-		width: 160px;
+		width: 250px;
 		height: 30px;
 		padding: 8px 14px;
 		font-size: var(--s);
 		color: var(--text-secondary);
+		background: var(--bg-primary);
 		border: 1px solid var(--border);
-		border-radius: 6px;
-		box-sizing: border-box;
+		border-radius: var(--radius-sm);
 	}
 
 	.input-group {
@@ -72,17 +71,17 @@
 
 	/* États communs */
 	.input:focus {
-		border-color: var(--primary);
-		box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+		border-color: var(--bg-tertiary);
+		box-shadow: 0 0 0 3px rgb(142 142 147 / 15%);
 	}
 
 	.input:disabled {
-		background: var(--surface);
+		background: var(--bg-tertiary);
 		opacity: 0.6;
 		cursor: not-allowed;
 	}
 
-	/* Style commun */
+	/* Labels */
 	.label {
 		font-family: var(--font-primary);
 		font-size: var(--m);
@@ -90,12 +89,6 @@
 		color: var(--text-primary);
 	}
 
-	/* Login */
-	.label--login {
-		color: var(--text-primary);
-	}
-
-	/* Formulaire OF */
 	.label--form {
 		color: var(--text-primary);
 		font-size: var(--s);

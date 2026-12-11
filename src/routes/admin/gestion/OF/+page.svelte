@@ -5,6 +5,8 @@
 	import Clock from '$lib/components/atom/Clock.svelte';
 	import OFForm from '$lib/components/organism/OFForm.svelte';
 	import CardOF from '$lib/components/organism/CardOF.svelte';
+
+	let { data } = $props();
 </script>
 
 <svelte:head>
@@ -27,7 +29,7 @@
 	<p class="titel-gestion">Gestion des ordres de fabrications</p>
 	<div class="of-form">
 		<CardOF />
-		<OFForm />
+		<OFForm user={data.user} />
 	</div>
 </div>
 
@@ -75,6 +77,13 @@
 
 	.of-form {
 		display: flex;
+		align-items: flex-start;
+		gap: 25px;
+		width: 95%;
+		max-width: 700px;
+		margin: 0 auto;
+		padding: 20px;
+		box-sizing: border-box;
 	}
 
 	.titel-gestion {
