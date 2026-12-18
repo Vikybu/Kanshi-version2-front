@@ -4,4 +4,4 @@
 	let { value = $bindable(''), onfocus } = $props();
 </script>
 
-<Input bind:value {onfocus} name="password" type="string" required={true} label="Mot de passe" />
+<Input bind:value {onfocus} name="password" type="password" required={true} label="Mot de passe" />

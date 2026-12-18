@@ -48,6 +48,7 @@
 	let finalProductQuantity = $state('');
 	let calculationError = $state('');
 	let creationError = $state('');
+	let creationSuccess = $state('');
 	let isSubmitting = $state(false);
 
 	let rawMaterialList = $state<RawMaterial[]>([]);
@@ -62,7 +63,6 @@
 	// Convertit une date UTC en date locale pour datetime-local
 	function toDateTimeLocal(isoDate: string): string {
 		const date = new Date(isoDate);
-
 		const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
 
 		return localDate.toISOString().slice(0, 16);
@@ -172,6 +172,7 @@
 		event.preventDefault();
 
 		creationError = '';
+		creationSuccess = '';
 
 		if (
 			!reference.trim() ||
@@ -211,6 +212,9 @@
 			);
 
 			console.log('OF créé avec succès :', result);
+
+			// Message de confirmation
+			creationSuccess = "L'ordre de fabrication a bien été créé !";
 
 			// Réinitialisation du formulaire
 			reference = '';
@@ -312,7 +316,11 @@
 					variant="form"
 				/>
 
-				<Button type="submit" text="Créer" />
+				<Button
+					type="submit"
+					text={isSubmitting ? 'Création...' : 'Créer'}
+					disabled={isSubmitting}
+				/>
 			</div>
 		</div>
 
@@ -322,6 +330,12 @@
 
 		{#if creationError}
 			<p class="error-message">{creationError}</p>
+		{/if}
+
+		{#if creationSuccess}
+			<p class="success-message" role="status">
+				{creationSuccess}
+			</p>
 		{/if}
 	</form>
 </div>
@@ -368,6 +382,17 @@
 	.error-message {
 		margin-top: 15px;
 		color: #dc2626;
+		font-family: var(--font-primary);
+		font-size: var(--s);
+	}
+
+	.success-message {
+		margin-top: 15px;
+		padding: 12px 16px;
+		color: black;
+		background-color: #166534;
+		border: 1px solid #86efac;
+		border-radius: 8px;
 		font-family: var(--font-primary);
 		font-size: var(--s);
 	}

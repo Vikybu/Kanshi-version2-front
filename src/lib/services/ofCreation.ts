@@ -29,6 +29,8 @@ export async function OFCreation(
 
 	const data = await response.json();
 
+	console.log('Réponse API création OF :', response.status, data);
+
 	if (!response.ok) {
 		throw new Error(data.message || "Erreur lors de la création de l'OF");
 	}
