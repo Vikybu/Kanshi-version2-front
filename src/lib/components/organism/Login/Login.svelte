@@ -3,10 +3,10 @@
 	import Button from '$lib/components/atom/Button/Button.svelte';
 	import { ArrowLeft, Check } from '@lucide/svelte';
 
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import RegistrationNumber from '$lib/components/molecule/RegistrationNumber.svelte';
 	import { login } from '$lib/services/auth';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 
 	let registrationNumber = $state('');
 	let password = $state('');
@@ -15,36 +15,11 @@
 
 	let selectedInput = $state<'registrationNumber' | 'password'>('registrationNumber');
 
-	async function handleLogin() {
-		errorMessage = '';
-		loading = true;
-
-		try {
-			const data = await login(registrationNumber, password);
-
-			console.log('Connexion réussie :', data);
-
-			if (data.user.role === 'admin') {
-				await goto(resolve('/admin/accueil'));
-			} else if (data.user.role === 'ouvrier') {
-				await goto(resolve('/ouvrier'));
-			} else {
-				errorMessage = 'Rôle utilisateur non reconnu.';
-			}
-		} catch (error) {
-			console.error('Erreur de connexion :', error);
-
-			errorMessage = error instanceof Error ? error.message : 'Une erreur est survenue.';
-		} finally {
-			loading = false;
-		}
-	}
-
 	function addNumber(number: string) {
 		if (selectedInput === 'registrationNumber') {
-			registrationNumber = (registrationNumber ?? '') + number;
+			registrationNumber += number;
 		} else {
-			password = (password ?? '') + number;
+			password += number;
 		}
 	}
 
@@ -53,6 +28,41 @@
 			registrationNumber = registrationNumber.slice(0, -1);
 		} else {
 			password = password.slice(0, -1);
+		}
+	}
+
+	async function handleLogin() {
+		errorMessage = '';
+		loading = true;
+
+		try {
+			const data = await login(registrationNumber.trim(), password);
+
+			console.log('Connexion réussie :', data);
+			console.log('Utilisateur :', data.user);
+			console.log('Rôle reçu :', data.user?.role);
+
+			// Récupération du rôle
+			const role = data.user?.role?.trim().toLowerCase();
+
+			// Enregistrement du token si celui-ci est disponible
+			if (data.token) {
+				localStorage.setItem('token', data.token);
+			}
+
+			if (role === 'admin') {
+				await goto(resolve('/admin/accueil'));
+			} else if (role === 'ouvrier') {
+				await goto(resolve('/ouvrier'));
+			} else {
+				errorMessage = `Rôle utilisateur non reconnu : ${role}`;
+			}
+		} catch (error) {
+			console.error('Erreur de connexion :', error);
+
+			errorMessage = error instanceof Error ? error.message : 'Une erreur est survenue.';
+		} finally {
+			loading = false;
 		}
 	}
 </script>
