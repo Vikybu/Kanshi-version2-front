@@ -157,8 +157,7 @@
 				calculatedEndDateIso = '';
 				finalProductQuantity = '';
 
-				calculationError =
-					error instanceof Error ? error.message : 'Erreur pendant le calcul.';
+				calculationError = error instanceof Error ? error.message : 'Erreur pendant le calcul.';
 
 				console.error('Erreur de calcul :', error);
 			});
@@ -186,8 +185,7 @@
 			!finalProductQuantity ||
 			!rawMaterialQuantity
 		) {
-			creationError =
-				'Veuillez compléter tous les champs et attendre la fin du calcul.';
+			creationError = 'Veuillez compléter tous les champs et attendre la fin du calcul.';
 			return;
 		}
 
@@ -231,9 +229,7 @@
 			selectedFinalProduct = null;
 		} catch (error) {
 			creationError =
-				error instanceof Error
-					? error.message
-					: "Erreur lors de la création de l'OF.";
+				error instanceof Error ? error.message : "Erreur lors de la création de l'OF.";
 
 			console.error('Erreur de création :', error);
 		} finally {
@@ -248,12 +244,7 @@
 
 		<div class="organisation-form">
 			<div class="of-form">
-				<FormField
-					label="Numéro de l'OF"
-					name="reference"
-					bind:value={reference}
-					required
-				/>
+				<FormField label="Numéro de l'OF" name="reference" bind:value={reference} required />
 
 				<FormField
 					label="Date de début"
