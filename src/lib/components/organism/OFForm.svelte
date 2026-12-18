@@ -48,6 +48,7 @@
 	let finalProductQuantity = $state('');
 	let calculationError = $state('');
 	let creationError = $state('');
+	let creationSuccess = $state('');
 	let isSubmitting = $state(false);
 
 	let rawMaterialList = $state<RawMaterial[]>([]);
@@ -62,7 +63,6 @@
 	// Convertit une date UTC en date locale pour datetime-local
 	function toDateTimeLocal(isoDate: string): string {
 		const date = new Date(isoDate);
-
 		const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
 
 		return localDate.toISOString().slice(0, 16);
@@ -157,7 +157,8 @@
 				calculatedEndDateIso = '';
 				finalProductQuantity = '';
 
-				calculationError = error instanceof Error ? error.message : 'Erreur pendant le calcul.';
+				calculationError =
+					error instanceof Error ? error.message : 'Erreur pendant le calcul.';
 
 				console.error('Erreur de calcul :', error);
 			});
@@ -172,6 +173,7 @@
 		event.preventDefault();
 
 		creationError = '';
+		creationSuccess = '';
 
 		if (
 			!reference.trim() ||
@@ -184,7 +186,8 @@
 			!finalProductQuantity ||
 			!rawMaterialQuantity
 		) {
-			creationError = 'Veuillez compléter tous les champs et attendre la fin du calcul.';
+			creationError =
+				'Veuillez compléter tous les champs et attendre la fin du calcul.';
 			return;
 		}
 
@@ -212,6 +215,9 @@
 
 			console.log('OF créé avec succès :', result);
 
+			// Message de confirmation
+			creationSuccess = "L'ordre de fabrication a bien été créé !";
+
 			// Réinitialisation du formulaire
 			reference = '';
 			rawMaterialQuantity = '';
@@ -225,7 +231,9 @@
 			selectedFinalProduct = null;
 		} catch (error) {
 			creationError =
-				error instanceof Error ? error.message : "Erreur lors de la création de l'OF.";
+				error instanceof Error
+					? error.message
+					: "Erreur lors de la création de l'OF.";
 
 			console.error('Erreur de création :', error);
 		} finally {
@@ -240,7 +248,12 @@
 
 		<div class="organisation-form">
 			<div class="of-form">
-				<FormField label="Numéro de l'OF" name="reference" bind:value={reference} required />
+				<FormField
+					label="Numéro de l'OF"
+					name="reference"
+					bind:value={reference}
+					required
+				/>
 
 				<FormField
 					label="Date de début"
@@ -312,7 +325,11 @@
 					variant="form"
 				/>
 
-				<Button type="submit" text="Créer" />
+				<Button
+					type="submit"
+					text={isSubmitting ? 'Création...' : 'Créer'}
+					disabled={isSubmitting}
+				/>
 			</div>
 		</div>
 
@@ -322,6 +339,12 @@
 
 		{#if creationError}
 			<p class="error-message">{creationError}</p>
+		{/if}
+
+		{#if creationSuccess}
+			<p class="success-message" role="status">
+				{creationSuccess}
+			</p>
 		{/if}
 	</form>
 </div>
@@ -368,6 +391,17 @@
 	.error-message {
 		margin-top: 15px;
 		color: #dc2626;
+		font-family: var(--font-primary);
+		font-size: var(--s);
+	}
+
+	.success-message {
+		margin-top: 15px;
+		padding: 12px 16px;
+		color: black;
+		background-color: #166534;
+		border: 1px solid #86efac;
+		border-radius: 8px;
 		font-family: var(--font-primary);
 		font-size: var(--s);
 	}

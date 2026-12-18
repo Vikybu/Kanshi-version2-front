@@ -76,7 +76,13 @@ export const POST: RequestHandler = async ({ request, cookies, fetch }) => {
 			);
 		}
 
-		return json(data, { status: response.status });
+		return json(
+		{
+			message: "L'ordre de fabrication a bien été créé !",
+			data
+		},
+		{ status: 201 }
+	);
 	} catch (error) {
 		console.error("Erreur pendant la création de l'OF :", error);
 
